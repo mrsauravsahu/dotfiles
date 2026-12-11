@@ -31,3 +31,13 @@ printf '\033]8;;https://example.com/%s\033\\wrapped link %s\033]8;;\033\\\n' "$(
 ## Terminal mode (kmscon)
 
 kmscon runs on the VTs instead of getty (`autovt@.service` points at `kmsconvt@.service`; config in `/etc/kmscon/kmscon.conf`). gdm is disabled at boot, so the machine starts in kmscon. Switch between it and GNOME, and pick its display, with [termmode](../apps/termmode/README.md).
+
+## File drag-and-drop
+
+**Symptom:** dropping a file onto WezTerm pastes nothing inside tmux (shell, Claude, nvim alike), but works in a plain window.
+
+**Cause:** not found. A throwaway server (`tmux -L bisect -f /dev/null`) pasted fine. Toggling `mouse` and `extended-keys` live didn't fix it. It started working in the normal tmux afterwards, so a stale server or client state is the likely culprit.
+
+**Fix:** reattach or restart the tmux server, then retest. If it recurs, bisect with half-configs (`tmux -L t1 -f opts.conf`) before touching `tmux.conf`.
+
+**Limit:** WezTerm sends the dropped path to the tmux client as a paste, with no position, so it always lands in the active pane. Click the target pane before dropping.
