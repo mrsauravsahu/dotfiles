@@ -15,7 +15,7 @@ export PATH="${PATH}:${CLI_CONFIG_ROOT}/current/path"
 
 alias http-server='npx files-upload-server /Users/Saurav_Sahu/Desktop/local-http-server/'
 # alias colima_start='colima start --mount-type virtiofs --cpu 12 --memory 20 --disk 256 --with-kubernetes'
-alias colima_start='colima start --mount-type virtiofs --cpu 12 --memory 20 --disk 256 --vm-type vz --vz-rosetta'
+alias colima_start='colima start --mount-type virtiofs --cpu 12 --memory 20 --disk 60 --vm-type vz --vz-rosetta --kubernetes --kubernetes-version v1.31.2+k3s1 --k3s-arg=--disable=traefik'
 alias vim=nvim
 
 . "$HOME/.cargo/env"
