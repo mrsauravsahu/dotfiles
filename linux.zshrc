@@ -45,8 +45,14 @@ alias grep='grep --color'
 # ====================================================================================================================================
 # ALIAS FUNCTIONS 
 
-open(){
-  env open "$@" >/dev/null 2>&1
+# quiet nautilus: errors only if a path is missing or nautilus isn't installed
+open() {
+  command -v nautilus >/dev/null || { print -u2 "open: nautilus not installed"; return 1; }
+  local p
+  for p in "${@:-.}"; do
+    [[ -e "$p" ]] || { print -u2 "open: $p: no such file or directory"; return 1; }
+  done
+  nautilus "${@:-.}" >/dev/null 2>&1 &!
 }
 
 # ====================================================================================================================================
