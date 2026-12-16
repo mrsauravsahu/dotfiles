@@ -47,13 +47,19 @@ alias grep='grep --color'
 
 # macOS-like open: URLs, files and dirs via their default app (dirs -> Nautilus).
 # Silent on success; prints an error only when something can't be opened.
+# Opener fallbacks, first found wins: gio -> xdg-open.
 open() {
+  local -a opener
+  if (( $+commands[gio] )); then opener=(gio open)
+  elif (( $+commands[xdg-open] )); then opener=(xdg-open)
+  else print -u2 "open: no opener found (install gio or xdg-open)"; return 1
+  fi
   local target err rc=0
   for target in "${@:-.}"; do
     if [[ "$target" != *://* && "$target" != mailto:* && ! -e "$target" ]]; then
       print -u2 "open: $target: no such file or directory"; rc=1; continue
     fi
-    err=$(gio open "$target" 2>&1 >/dev/null) || { print -u2 "open: $target: ${err:-failed to open}"; rc=1; }
+    err=$("${opener[@]}" "$target" 2>&1 >/dev/null) || { print -u2 "open: $target: ${err:-failed to open}"; rc=1; }
   done
   return $rc
 }
