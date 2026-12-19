@@ -45,14 +45,23 @@ alias grep='grep --color'
 # ====================================================================================================================================
 # ALIAS FUNCTIONS 
 
-# quiet nautilus: errors only if a path is missing or nautilus isn't installed
+# macOS-like open: URLs, files and dirs via their default app (dirs -> Nautilus).
+# Silent on success; prints an error only when something can't be opened.
+# Opener fallbacks, first found wins: gio -> xdg-open.
 open() {
-  command -v nautilus >/dev/null || { print -u2 "open: nautilus not installed"; return 1; }
-  local p
-  for p in "${@:-.}"; do
-    [[ -e "$p" ]] || { print -u2 "open: $p: no such file or directory"; return 1; }
+  local -a opener
+  if (( $+commands[gio] )); then opener=(gio open)
+  elif (( $+commands[xdg-open] )); then opener=(xdg-open)
+  else print -u2 "open: no opener found (install gio or xdg-open)"; return 1
+  fi
+  local target err rc=0
+  for target in "${@:-.}"; do
+    if [[ "$target" != *://* && "$target" != mailto:* && ! -e "$target" ]]; then
+      print -u2 "open: $target: no such file or directory"; rc=1; continue
+    fi
+    err=$("${opener[@]}" "$target" 2>&1 >/dev/null) || { print -u2 "open: $target: ${err:-failed to open}"; rc=1; }
   done
-  nautilus "${@:-.}" >/dev/null 2>&1 &!
+  return $rc
 }
 
 # ====================================================================================================================================
